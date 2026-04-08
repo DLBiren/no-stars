@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No Stars Hockey</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#006847;--green-dk:#004d35;--green-lt:#008a5c;
+  --gold:#c8a028;--gold-lt:#e0b830;--gold-dk:#9e7e1e;
+  --bg:#080f09;--bg2:#0d1a0f;--bg3:#122015;--bg4:#183020;--surface:#1a2e1e;
+  --text:#dff0e4;--text2:#8db899;--text3:#4d7a58;
+  --bdr:rgba(0,104,71,0.22);--bdr2:rgba(0,104,71,0.45);
+  --win:#4eca7a;--loss:#e05050;--tie:#c8a028;--otl:#e09030;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--green-dk);border-radius:3px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(8,15,9,0.96);border-bottom:1px solid var(--bdr2);backdrop-filter:blur(8px);display:flex;align-items:center;padding:0 2rem;height:52px;gap:0}
+.nav-brand{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-right:2rem;white-space:nowrap}
+.nav-links{display:flex;gap:0}
+.nav-links a{display:block;padding:0 1rem;height:52px;line-height:52px;font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap}
+.nav-links a:hover{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* HERO */
+header{position:relative;text-align:center;padding:5rem 2rem 4rem;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,104,71,.25) 0%,transparent 70%);border-bottom:1px solid var(--bdr2)}
+.hero-stripe{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent 0%,var(--green) 25%,var(--gold) 50%,var(--green) 75%,transparent 100%)}
+.star-logo{display:inline-flex;align-items:center;justify-content:center;width:110px;height:110px;border-radius:50%;background:var(--bg3);border:2px solid var(--green);box-shadow:0 0 0 6px rgba(0,104,71,.1);margin-bottom:1.5rem}
+.star-logo svg{width:64px;height:64px}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(3.5rem,10vw,7rem);font-weight:800;text-transform:uppercase;letter-spacing:.05em;line-height:.9}
+h1 span{color:var(--gold)}
+.hero-meta{margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:wrap}
+.pill{display:inline-block;background:var(--bg3);border:1px solid var(--bdr2);border-radius:100px;padding:4px 14px;font-size:.73rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
+.pill.gold{border-color:rgba(200,160,40,.4);color:var(--gold);background:rgba(200,160,40,.1)}
+
+/* LAYOUT */
+main{max-width:1300px;margin:0 auto;padding:0 1.5rem 5rem}
+section{margin-top:4rem}
+.sec-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--bdr)}
+.sec-head::before{content:'';display:block;width:5px;height:32px;background:linear-gradient(180deg,var(--gold),var(--green));border-radius:3px;flex-shrink:0}
+.sec-head h2{font-family:'Barlow Condensed',sans-serif;font-size:1.55rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.sec-sub{margin-left:auto;font-size:.73rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+
+/* STAT CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:2rem}
+.sc{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:1rem .75rem;text-align:center}
+.sc .v{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;line-height:1;color:var(--text)}
+.sc .v.w{color:var(--win)}.sc .v.l{color:var(--loss)}.sc .v.g{color:var(--gold)}
+.sc .lbl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.14em;margin-top:5px}
+
+/* TABLES */
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+thead tr{background:var(--bg4);border-bottom:1px solid var(--bdr2)}
+th{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);padding:11px 12px;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;transition:color .12s}
+th:hover{color:var(--gold)}th.sorted{color:var(--gold-lt)}
+th .a{margin-left:3px;font-size:9px}
+tbody tr{border-bottom:1px solid var(--bdr);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(0,104,71,.08)}
+td{padding:10px 12px;color:var(--text);white-space:nowrap}
+.nc{font-weight:600}.pts{font-weight:700;color:var(--gold-lt)}
+.wc{color:var(--win);font-weight:700}.lc{color:var(--loss);font-weight:700}.tc{color:var(--tie);font-weight:600}
+.stag{display:inline-block;background:var(--bg4);border:1px solid var(--bdr);border-radius:4px;padding:2px 8px;font-family:'Barlow Condensed',sans-serif;font-size:.73rem;letter-spacing:.06em;color:var(--text2)}
+.ttag{display:inline-block;background:rgba(200,160,40,.12);border:1px solid rgba(200,160,40,.3);border-radius:4px;padding:2px 8px;font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:.08em;color:var(--gold)}
+.rtag{display:inline-block;border-radius:4px;padding:2px 9px;font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.08em}
+.pbar-w{display:flex;align-items:center;gap:8px}
+.pbar{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;min-width:50px}
+.pbar-f{height:100%;background:var(--green);border-radius:3px}
+.pnum{font-size:.73rem;color:var(--text2);min-width:40px;text-align:right}
+.row-w td:first-child{box-shadow:inset 3px 0 0 var(--win)}
+.row-l td:first-child{box-shadow:inset 3px 0 0 var(--loss)}
+.row-t td:first-child{box-shadow:inset 3px 0 0 var(--tie)}
+
+/* FILTERS */
+.filt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:1rem}
+.filt label{font-size:.73rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+.filt input,.filt select{background:var(--bg3);border:1px solid var(--bdr2);border-radius:6px;color:var(--text);font-family:'Barlow',sans-serif;font-size:.84rem;padding:6px 11px;outline:none}
+.filt input{width:170px}.filt input:focus,.filt select:focus{border-color:var(--green-lt)}
+.filt select{cursor:pointer}
+.cnt{margin-left:auto;font-size:.73rem;color:var(--text3)}
+
+/* GAME LOG */
+.sblk{margin-bottom:10px;border:1px solid var(--bdr);border-radius:10px;overflow:hidden}
+.stog{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;background:var(--bg3);cursor:pointer;user-select:none;transition:background .12s}
+.stog:hover{background:var(--bg4)}
+.stog h3{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.rpill{font-family:'Barlow Condensed',sans-serif;font-size:.85rem;font-weight:700;color:var(--gold);background:rgba(200,160,40,.1);border:1px solid rgba(200,160,40,.3);border-radius:4px;padding:2px 10px}
+.chev{margin-left:auto;font-size:.8rem;color:var(--text3);transition:transform .2s}
+.stog.open .chev{transform:rotate(180deg)}
+.glw{display:none}.glw.open{display:block}
+.glt{width:100%;border-collapse:collapse;font-size:.83rem}
+.glt td{padding:8px 12px;border-top:1px solid var(--bdr);color:var(--text2)}
+.glt tr:hover td{background:rgba(0,104,71,.06);color:var(--text)}
+.gr{display:inline-block;min-width:28px;height:22px;line-height:22px;text-align:center;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:800;letter-spacing:.05em;padding:0 4px}
+.gr.W{background:rgba(78,202,122,.15);color:var(--win)}
+.gr.L{background:rgba(224,80,80,.15);color:var(--loss)}
+.gr.T{background:rgba(200,160,40,.15);color:var(--tie)}
+.gr.OTL{background:rgba(224,144,48,.15);color:var(--otl)}
+.sc-txt{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+.hab{display:inline-block;border-radius:3px;padding:1px 6px;font-size:.68rem;font-weight:700;letter-spacing:.08em}
+.hab.H{background:rgba(0,104,71,.25);color:var(--green-lt)}
+.hab.A{background:rgba(100,100,100,.2);color:var(--text3)}
+.po-tag{display:inline-block;background:rgba(200,160,40,.18);border:1px solid rgba(200,160,40,.45);border-radius:3px;padding:1px 7px;font-family:'Barlow Condensed',sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.po-row td{background:rgba(200,160,40,.04)}
+/* PLAYOFF SECTION */
+.po-record{display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.po-stat{text-align:center;background:var(--bg3);border:1px solid rgba(200,160,40,.25);border-radius:8px;padding:.9rem 1.25rem;min-width:90px}
+.po-stat .v{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:800;line-height:1;color:var(--gold-lt)}
+.po-stat .v.w{color:var(--win)}.po-stat .v.l{color:var(--loss)}
+.po-stat .lbl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.14em;margin-top:4px}
+
+/* GOALIE */
+.svg{font-weight:600}.svg.great{color:var(--win)}.svg.ok{color:var(--gold)}.svg.rough{color:var(--loss)}
+
+/* PHOTOS */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.photo-card{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background .15s}
+.photo-card:hover{border-color:var(--green);background:var(--bg4)}
+.photo-card .ico{font-size:2rem;opacity:.2}
+.photo-card .plbl{font-size:.72rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.photo-card img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+.up-note{text-align:center;padding:2rem;background:var(--bg3);border:1px dashed var(--bdr2);border-radius:10px;color:var(--text3);font-size:.85rem;line-height:1.7}
+.up-note strong{color:var(--text2)}
+
+/* STORIES */
+.story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.sc2{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:1.4rem;transition:border-color .15s}
+.sc2:hover{border-color:var(--green)}
+.ss{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green-lt);margin-bottom:.5rem}
+.sc2 h3{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:.5rem;line-height:1.2}
+.sc2 p{font-size:.84rem;color:var(--text2);line-height:1.6}
+.sf2{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--bdr);font-size:.72rem;color:var(--text3);display:flex;justify-content:space-between}
+code{font-size:.8em;background:var(--bg4);padding:1px 5px;border-radius:3px;color:var(--gold)}
+
+/* FOOTER */
+footer{text-align:center;padding:2rem;border-top:1px solid var(--bdr);font-size:.73rem;color:var(--text3)}
+footer a{color:var(--green-lt);text-decoration:none}footer a:hover{color:var(--gold)}
+
+@media(max-width:700px){nav{padding:0 1rem}.nav-links a{padding:0 .65rem;font-size:.68rem}h1{font-size:3rem}main{padding:0 1rem 3rem}th,td{padding:8px 9px;font-size:.78rem}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">★ No Stars</div>
+  <div class="nav-links">
+    <a href="#seasons">Seasons</a>
+    <a href="#games">Game Log</a>
+    <a href="#playoffs">Playoffs</a>
+    <a href="#skaters">Skaters</a>
+    <a href="#career">Career</a>
+    <a href="#goalies">Goalies</a>
+    <a href="#goalie-career">G Career</a>
+    <a href="#photos">Photos</a>
+    <a href="#stories">Stories</a>
+  </div>
+</nav>
+
+<header>
+  <div class="hero-stripe"></div>
+  <div class="star-logo">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="32,3 39.5,23 61,23 44.5,36.5 51,57 32,44 13,57 19.5,36.5 3,23 24.5,23" fill="#006847" stroke="#c8a028" stroke-width="2.5"/>
+      <polygon points="32,13 37.5,27 52,27 41,35.5 45,49 32,41 19,49 23,35.5 12,27 26.5,27" fill="#c8a028" opacity="0.55"/>
+    </svg>
+  </div>
+  <h1>No <span>Stars</span></h1>
+  <div class="hero-meta">
+    <span class="pill">AHA Hockey · Minnesota</span>
+    <span class="pill gold">Est. 2022–23</span>
+    <span class="pill" id="hero-rec">Loading…</span>
+  </div>
+</header>
+
+<main>
+
+<section id="seasons">
+  <div class="sec-head"><h2>Season Records</h2><span class="sec-sub" id="ssub"></span></div>
+  <div class="cards" id="sum-cards"></div>
+  <div class="tw">
+    <table id="stbl">
+      <thead><tr>
+        <th data-col="season">Season <span class="a"></span></th>
+        <th data-col="tier">Tier <span class="a"></span></th>
+        <th data-col="gp">GP <span class="a"></span></th>
+        <th data-col="w" class="sorted">W <span class="a">▼</span></th>
+        <th data-col="l">L <span class="a"></span></th>
+        <th data-col="t">T <span class="a"></span></th>
+        <th data-col="otl">OTL <span class="a"></span></th>
+        <th data-col="pts">PTS <span class="a"></span></th>
+        <th data-col="gf">GF <span class="a"></span></th>
+        <th data-col="ga">GA <span class="a"></span></th>
+        <th data-col="diff">+/- <span class="a"></span></th>
+        <th data-col="sf">SF <span class="a"></span></th>
+        <th data-col="sa">SA <span class="a"></span></th>
+        <th data-col="pim">PIM <span class="a"></span></th>
+        <th data-col="pct">Win% <span class="a"></span></th>
+        <th data-col="finish">Finish <span class="a"></span></th>
+        <th data-col="captain">Captain <span class="a"></span></th>
+      </tr></thead>
+      <tbody id="sbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="games">
+  <div class="sec-head"><h2>Game Log</h2><span class="sec-sub">Click season to expand · <span style="color:var(--gold)">★</span> = playoff game</span></div>
+  <div id="glc"></div>
+</section>
+
+<section id="playoffs">
+  <div class="sec-head"><h2>Playoff History</h2><span class="sec-sub" id="po-sub"></span></div>
+  <div class="po-record" id="po-cards"></div>
+  <div id="poc"></div>
+</section>
+
+<section id="skaters">
+  <div class="sec-head"><h2>Skater Statistics</h2><span class="sec-sub" id="skcnt"></span></div>
+  <div class="filt">
+    <label>Search</label>
+    <input type="text" id="sk-srch" placeholder="Player name…">
+    <label>Season</label>
+    <select id="sk-ssn">
+      <option value="">All seasons</option>
+      <option value="2025-26 Winter League">2025-26</option>
+      <option value="2024-25 Winter League">2024-25</option>
+      <option value="2023-24 Winter League">2023-24</option>
+      <option value="2022-23 Winter League">2022-23</option>
+    </select>
+    <span class="cnt" id="sk-cnt-lbl"></span>
+  </div>
+  <div class="tw">
+    <table id="sktbl">
+      <thead><tr>
+        <th data-col="num"># <span class="a"></span></th>
+        <th data-col="name">Player <span class="a"></span></th>
+        <th data-col="season">Season <span class="a"></span></th>
+        <th data-col="gp">GP <span class="a"></span></th>
+        <th data-col="g">G <span class="a"></span></th>
+        <th data-col="a">A <span class="a"></span></th>
+        <th data-col="pts" class="sorted">PTS <span class="a">▼</span></th>
+        <th data-col="shg">SHG <span class="a"></span></th>
+        <th data-col="ppg">PPG <span class="a"></span></th>
+        <th data-col="pim">PIM <span class="a"></span></th>
+        <th data-col="gpg">G/GP <span class="a"></span></th>
+      </tr></thead>
+      <tbody id="skbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="career">
+  <div class="sec-head"><h2>Career Totals</h2><span class="sec-sub">All seasons combined</span></div>
+  <div class="tw">
+    <table id="ctbl">
+      <thead><tr>
+        <th data-col="name">Player <span class="a"></span></th>
+        <th data-col="seasons">Seasons <span class="a"></span></th>
+        <th data-col="gp">GP <span class="a"></span></th>
+        <th data-col="g">G <span class="a"></span></th>
+        <th data-col="a">A <span class="a"></span></th>
+        <th data-col="pts" class="sorted">PTS <span class="a">▼</span></th>
+        <th data-col="shg">SHG <span class="a"></span></th>
+        <th data-col="ppg">PPG <span class="a"></span></th>
+        <th data-col="pim">PIM <span class="a"></span></th>
+        <th data-col="gpg">G/GP <span class="a"></span></th>
+      </tr></thead>
+      <tbody id="cbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="goalies">
+  <div class="sec-head"><h2>Goaltender Statistics</h2><span class="sec-sub">By season</span></div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>Player</th><th>Season</th><th>GP</th><th>W</th><th>L</th><th>T</th><th>OTL</th>
+        <th>GA</th><th>GAA</th><th>Shots</th><th>SV%</th>
+      </tr></thead>
+      <tbody id="gbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="goalie-career">
+  <div class="sec-head"><h2>Goaltender Career Totals</h2><span class="sec-sub">All seasons combined</span></div>
+  <div class="tw">
+    <table id="gctbl">
+      <thead><tr>
+        <th data-col="name">Player <span class="a"></span></th>
+        <th data-col="seasons">Seasons <span class="a"></span></th>
+        <th data-col="gp" class="sorted">GP <span class="a">▼</span></th>
+        <th data-col="w">W <span class="a"></span></th>
+        <th data-col="l">L <span class="a"></span></th>
+        <th data-col="t">T <span class="a"></span></th>
+        <th data-col="otl">OTL <span class="a"></span></th>
+        <th data-col="ga">GA <span class="a"></span></th>
+        <th data-col="gaa">GAA <span class="a"></span></th>
+        <th data-col="shots">Shots <span class="a"></span></th>
+        <th data-col="svpct">SV% <span class="a"></span></th>
+      </tr></thead>
+      <tbody id="gcbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="photos">
+  <div class="sec-head"><h2>Photos</h2><span class="sec-sub">Team Gallery</span></div>
+  <div class="up-note">
+    <strong>Photos coming soon.</strong><br>
+    Drop game photos, team shots, and rink memories here.<br>
+    Add images by updating the <code>PHOTOS</code> array in the script at the bottom of this file.
+  </div>
+  <div class="photo-grid" id="pgrid" style="margin-top:1rem"></div>
+</section>
+
+<section id="stories">
+  <div class="sec-head"><h2>Stories</h2><span class="sec-sub">Recaps &amp; Memories</span></div>
+  <div class="story-grid" id="sgrid"></div>
+</section>
+
+</main>
+
+<footer>
+  <p>No Stars Hockey &nbsp;·&nbsp; <a href="https://www.ahahockey.com/team_results/no-stars/1071/3465" target="_blank">AHA Hockey Profile</a></p>
+  <p style="margin-top:6px;opacity:.45;font-size:.68rem">Edit the DATA arrays in the script to update stats, add photos, or add stories.</p>
+</footer>
+
+<script>
+/* ════════════════ DATA ════════════════ */
+
+const SEASONS=[
+  {season:'2022-23 Winter League',tier:'Beginner',w:0, l:9,t:0,otl:0,pts:0, gf:25, ga:45, sf:229,sa:188,pim:40, finish:'',          captain:'D. Pelka'},
+  {season:'2023-24 Winter League',tier:'D2',      w:14,l:5,t:1,otl:0,pts:29,gf:106,ga:75, sf:683,sa:450,pim:94, finish:'2nd Place',  captain:'M. Belanger'},
+  {season:'2024-25 Winter League',tier:'D2',      w:14,l:5,t:1,otl:0,pts:29,gf:100,ga:55, sf:591,sa:370,pim:96, finish:'2nd Place',  captain:'M. Belanger'},
+  {season:'2025-26 Winter League',tier:'D1',      w:10,l:8,t:1,otl:1,pts:22,gf:90, ga:68, sf:576,sa:527,pim:80, finish:'9th Place',  captain:'M. Petron'},
+];
+
+const GAMES={
+  '2022-23 Winter League':[
+    {date:'Jan 23',ha:'A',opp:'Yetis',ns:2,op:3,result:'L'},{date:'Feb 06',ha:'H',opp:'Yetis',ns:4,op:9,result:'L'},
+    {date:'Feb 13',ha:'A',opp:'Yetis',ns:3,op:4,result:'L'},{date:'Feb 20',ha:'H',opp:'Yetis',ns:2,op:3,result:'L'},
+    {date:'Feb 27',ha:'A',opp:'Yetis',ns:3,op:5,result:'L'},{date:'Mar 06',ha:'H',opp:'Yetis',ns:4,op:8,result:'L'},
+    {date:'Mar 13',ha:'A',opp:'Yetis',ns:1,op:4,result:'L'},{date:'Mar 20',ha:'H',opp:'Yetis',ns:3,op:4,result:'L'},
+    {date:'Mar 27',ha:'A',opp:'Yetis',ns:3,op:5,result:'L'},{date:'Apr 10',ha:'A',opp:'Yetis',ns:2,op:6,result:'L',po:true},
+  ],
+  '2023-24 Winter League':[
+    {date:'Nov 05',ha:'A',opp:'Lake Monsters',  ns:8, op:5, result:'W'},{date:'Nov 12',ha:'A',opp:'Northern Divers', ns:6, op:5, result:'W'},
+    {date:'Nov 18',ha:'H',opp:'Ice Weasels',    ns:10,op:7, result:'W'},{date:'Nov 25',ha:'A',opp:'Trash Pandas',    ns:7, op:6, result:'W'},
+    {date:'Dec 03',ha:'H',opp:'Bold North D2',  ns:4, op:1, result:'W'},{date:'Dec 10',ha:'H',opp:'Hussars',         ns:2, op:4, result:'L'},
+    {date:'Dec 26',ha:'H',opp:'Lake Monsters',  ns:8, op:4, result:'W'},{date:'Jan 07',ha:'H',opp:'Northern Divers', ns:5, op:2, result:'W'},
+    {date:'Jan 13',ha:'A',opp:'Ice Weasels',    ns:3, op:3, result:'T'},{date:'Jan 19',ha:'H',opp:'Trash Pandas',    ns:2, op:1, result:'W'},
+    {date:'Jan 22',ha:'A',opp:'Bold North D2',  ns:5, op:6, result:'L'},{date:'Jan 28',ha:'A',opp:'Hussars',         ns:1, op:4, result:'L'},
+    {date:'Feb 08',ha:'A',opp:'Lake Monsters',  ns:10,op:3, result:'W'},{date:'Feb 15',ha:'A',opp:'Northern Divers', ns:6, op:4, result:'W'},
+    {date:'Feb 18',ha:'H',opp:'Ice Weasels',    ns:3, op:0, result:'W'},{date:'Feb 24',ha:'A',opp:'Trash Pandas',    ns:5, op:4, result:'W'},
+    {date:'Mar 03',ha:'H',opp:'Bold North D2',  ns:9, op:2, result:'W'},{date:'Mar 06',ha:'H',opp:'Hussars',         ns:1, op:2, result:'L'},
+    {date:'Mar 10',ha:'A',opp:'Lake Monsters',  ns:8, op:5, result:'W'},{date:'Mar 16',ha:'A',opp:'Northern Divers', ns:3, op:7, result:'L'},
+    {date:'Apr 12',ha:'H',opp:'Trash Pandas',   ns:2, op:3, result:'L',po:true},{date:'Apr 17',ha:'A',opp:'Hussars',ns:5,op:6,result:'L',po:true},
+    {date:'Apr 20',ha:'H',opp:'Ice Weasels',    ns:2, op:4, result:'L',po:true},
+  ],
+  '2024-25 Winter League':[
+    {date:'Nov 07',ha:'A',opp:'Trash Pandas',   ns:4, op:2, result:'W'},{date:'Nov 13',ha:'H',opp:'Dusty Danglers',  ns:6, op:2, result:'W'},
+    {date:'Nov 24',ha:'A',opp:'Bold North D2',  ns:7, op:3, result:'W'},{date:'Nov 27',ha:'H',opp:'Renegades',        ns:1, op:4, result:'L'},
+    {date:'Dec 02',ha:'A',opp:'Frost Giants',   ns:7, op:0, result:'W'},{date:'Dec 08',ha:'H',opp:'Lake Monsters',   ns:8, op:6, result:'W'},
+    {date:'Dec 15',ha:'A',opp:'Zamboni Mafia',  ns:3, op:1, result:'W'},{date:'Dec 22',ha:'H',opp:'Ice Weasels',     ns:2, op:4, result:'L'},
+    {date:'Jan 05',ha:'H',opp:'Trash Pandas',   ns:4, op:2, result:'W'},{date:'Jan 11',ha:'A',opp:'Dusty Danglers',  ns:8, op:3, result:'W'},
+    {date:'Jan 23',ha:'H',opp:'Bold North D2',  ns:4, op:1, result:'W'},{date:'Jan 30',ha:'A',opp:'Renegades',        ns:5, op:3, result:'W'},
+    {date:'Feb 02',ha:'H',opp:'Frost Giants',   ns:5, op:0, result:'W'},{date:'Feb 13',ha:'A',opp:'Lake Monsters',   ns:5, op:5, result:'T'},
+    {date:'Feb 22',ha:'H',opp:'Zamboni Mafia',  ns:0, op:4, result:'L'},{date:'Feb 27',ha:'A',opp:'Ice Weasels',     ns:9, op:2, result:'W'},
+    {date:'Mar 08',ha:'A',opp:'Trash Pandas',   ns:3, op:7, result:'L'},{date:'Mar 12',ha:'H',opp:'Dusty Danglers',  ns:10,op:2, result:'W'},
+    {date:'Mar 15',ha:'A',opp:'Bold North D2',  ns:7, op:0, result:'W'},{date:'Mar 22',ha:'H',opp:'Renegades',        ns:2, op:4, result:'L'},
+    {date:'Apr 09',ha:'H',opp:'Ice Weasels',    ns:7, op:3, result:'W',po:true},{date:'Apr 12',ha:'A',opp:'Zamboni Mafia',ns:5,op:0,result:'W',po:true},
+    {date:'Apr 17',ha:'H',opp:'Trash Pandas',   ns:2, op:2, result:'T',po:true},{date:'Apr 19',ha:'H',opp:'Trash Pandas',ns:5,op:3,result:'W',po:true},
+  ],
+  '2025-26 Winter League':[
+    {date:'Nov 06',ha:'H',opp:'Shame On Ice',   ns:11,op:3, result:'W'},{date:'Nov 15',ha:'A',opp:'Grey Ducks',      ns:2, op:5, result:'L'},
+    {date:'Nov 18',ha:'A',opp:'Fighting Loons', ns:7, op:1, result:'W'},{date:'Nov 23',ha:'H',opp:'Spartans D1',     ns:3, op:5, result:'L'},
+    {date:'Nov 29',ha:'A',opp:'Northern Horde', ns:4, op:4, result:'T'},{date:'Dec 07',ha:'H',opp:'Zamboni Mafia',   ns:2, op:3, result:'L'},
+    {date:'Dec 13',ha:'A',opp:'Hussars',         ns:5, op:4, result:'W'},{date:'Dec 21',ha:'H',opp:'Wolf-Rayets',     ns:4, op:2, result:'W'},
+    {date:'Dec 27',ha:'A',opp:'Ice Sages',       ns:1, op:6, result:'L'},{date:'Jan 04',ha:'H',opp:'Pines D1',        ns:2, op:4, result:'L'},
+    {date:'Jan 11',ha:'A',opp:'Trash Pandas',    ns:1, op:6, result:'L'},{date:'Jan 18',ha:'A',opp:'Hooligans',        ns:3, op:4, result:'L'},
+    {date:'Jan 25',ha:'H',opp:'Lake Monsters',   ns:2, op:3, result:'L'},{date:'Feb 06',ha:'A',opp:'Shame On Ice',    ns:2, op:3, result:'OTL'},
+    {date:'Feb 14',ha:'H',opp:'Grey Ducks',      ns:4, op:3, result:'W'},{date:'Feb 22',ha:'H',opp:'Fighting Loons', ns:9, op:2, result:'W'},
+    {date:'Feb 28',ha:'A',opp:'Spartans D1',     ns:4, op:2, result:'W'},{date:'Mar 08',ha:'H',opp:'Northern Horde', ns:10,op:2, result:'W'},
+    {date:'Mar 13',ha:'A',opp:'Zamboni Mafia',   ns:4, op:3, result:'W'},{date:'Mar 17',ha:'H',opp:'Hussars',         ns:10,op:3, result:'W'},
+  ],
+};
+
+const SKATERS=[
+  // ── 2022-23 ──
+  {num:1, name:'D. Olson',    season:'2022-23 Winter League',gp:9, g:6, a:7, pts:13,shg:1,ppg:1,pim:0},
+  {num:3, name:'D. Kettwick', season:'2022-23 Winter League',gp:9, g:3, a:6, pts:9, shg:0,ppg:0,pim:4},
+  {num:4, name:'A. Comerford',season:'2022-23 Winter League',gp:9, g:0, a:3, pts:3, shg:0,ppg:0,pim:0},
+  {num:5, name:'B. Carter',   season:'2022-23 Winter League',gp:10,g:0, a:0, pts:0, shg:0,ppg:0,pim:6},
+  {num:10,name:'M. Petron',   season:'2022-23 Winter League',gp:10,g:4, a:2, pts:6, shg:0,ppg:1,pim:2},
+  {num:12,name:'J. Gleitz',   season:'2022-23 Winter League',gp:9, g:0, a:1, pts:1, shg:0,ppg:0,pim:8},
+  {num:15,name:'D. Pelka',    season:'2022-23 Winter League',gp:8, g:0, a:2, pts:2, shg:0,ppg:0,pim:6,cap:true},
+  {num:18,name:'N. Baulch',   season:'2022-23 Winter League',gp:4, g:5, a:1, pts:6, shg:0,ppg:0,pim:2},
+  {num:22,name:'H. Battaglia',season:'2022-23 Winter League',gp:7, g:1, a:1, pts:2, shg:0,ppg:0,pim:0},
+  {num:25,name:'M. Belanger', season:'2022-23 Winter League',gp:8, g:0, a:0, pts:0, shg:0,ppg:0,pim:0},
+  {num:26,name:'R. Heflin',   season:'2022-23 Winter League',gp:10,g:0, a:5, pts:5, shg:0,ppg:0,pim:2},
+  {num:27,name:'D. Biren',    season:'2022-23 Winter League',gp:9, g:2, a:3, pts:5, shg:0,ppg:0,pim:4},
+  {num:29,name:'A. Heflin',   season:'2022-23 Winter League',gp:9, g:0, a:1, pts:1, shg:0,ppg:0,pim:0},
+  {num:42,name:'A. Acey',     season:'2022-23 Winter League',gp:9, g:2, a:2, pts:4, shg:0,ppg:0,pim:2},
+  {num:86,name:'T. Barthelme',season:'2022-23 Winter League',gp:9, g:1, a:2, pts:3, shg:0,ppg:1,pim:2},
+  {num:88,name:'M. Berger',   season:'2022-23 Winter League',gp:12,g:0, a:2, pts:2, shg:0,ppg:0,pim:0},
+  {num:89,name:'J. Bracken',  season:'2022-23 Winter League',gp:2, g:1, a:0, pts:1, shg:1,ppg:0,pim:2},
+  // ── 2023-24 ──
+  {num:1, name:'D. Olson',    season:'2023-24 Winter League',gp:10,g:8, a:2, pts:10,shg:0,ppg:0,pim:4},
+  {num:3, name:'D. Kettwick', season:'2023-24 Winter League',gp:21,g:14,a:13,pts:27,shg:0,ppg:1,pim:14},
+  {num:4, name:'B. Kleist',   season:'2023-24 Winter League',gp:21,g:7, a:6, pts:13,shg:0,ppg:3,pim:0},
+  {num:7, name:'J. Conway',   season:'2023-24 Winter League',gp:20,g:10,a:8, pts:18,shg:0,ppg:2,pim:20},
+  {num:10,name:'M. Petron',   season:'2023-24 Winter League',gp:19,g:5, a:9, pts:14,shg:0,ppg:0,pim:2},
+  {num:12,name:'J. Gleitz',   season:'2023-24 Winter League',gp:7, g:2, a:4, pts:6, shg:0,ppg:0,pim:0},
+  {num:13,name:'B. Campbell', season:'2023-24 Winter League',gp:17,g:0, a:8, pts:8, shg:0,ppg:0,pim:6},
+  {num:15,name:'D. Pelka',    season:'2023-24 Winter League',gp:18,g:8, a:8, pts:16,shg:0,ppg:1,pim:2},
+  {num:16,name:'S. Curtin',   season:'2023-24 Winter League',gp:21,g:8, a:9, pts:17,shg:0,ppg:0,pim:10},
+  {num:17,name:'C. Brezonik', season:'2023-24 Winter League',gp:21,g:3, a:7, pts:10,shg:0,ppg:0,pim:0},
+  {num:18,name:'N. Baulch',   season:'2023-24 Winter League',gp:15,g:10,a:9, pts:19,shg:1,ppg:1,pim:2},
+  {num:25,name:'M. Belanger', season:'2023-24 Winter League',gp:18,g:2, a:5, pts:7, shg:0,ppg:0,pim:2,cap:true},
+  {num:27,name:'D. Biren',    season:'2023-24 Winter League',gp:23,g:3, a:8, pts:11,shg:0,ppg:0,pim:2},
+  {num:33,name:'L. Beltnick', season:'2023-24 Winter League',gp:21,g:10,a:9, pts:19,shg:0,ppg:0,pim:14},
+  {num:49,name:'J. Berger',   season:'2023-24 Winter League',gp:15,g:2, a:7, pts:9, shg:0,ppg:0,pim:12},
+  {num:72,name:'J. Sulman',   season:'2023-24 Winter League',gp:15,g:0, a:1, pts:1, shg:0,ppg:0,pim:6},
+  {num:86,name:'T. Barthelme',season:'2023-24 Winter League',gp:12,g:0, a:3, pts:3, shg:0,ppg:0,pim:0},
+  {num:88,name:'M. Berger',   season:'2023-24 Winter League',gp:20,g:18,a:13,pts:31,shg:1,ppg:1,pim:10},
+  {num:90,name:'G. Knoploh',  season:'2023-24 Winter League',gp:17,g:5, a:6, pts:11,shg:0,ppg:0,pim:0},
+  // ── 2024-25 ──
+  {num:1, name:'D. Olson',    season:'2024-25 Winter League',gp:16,g:13,a:7, pts:20,shg:0,ppg:1,pim:0},
+  {num:2, name:'L. Beltnick', season:'2024-25 Winter League',gp:17,g:5, a:7, pts:12,shg:0,ppg:0,pim:20},
+  {num:3, name:'D. Kettwick', season:'2024-25 Winter League',gp:18,g:27,a:9, pts:36,shg:0,ppg:4,pim:8},
+  {num:4, name:'B. Kleist',   season:'2024-25 Winter League',gp:21,g:10,a:17,pts:27,shg:0,ppg:2,pim:2},
+  {num:7, name:'J. Conway',   season:'2024-25 Winter League',gp:16,g:7, a:5, pts:12,shg:0,ppg:0,pim:14},
+  {num:10,name:'M. Petron',   season:'2024-25 Winter League',gp:18,g:8, a:16,pts:24,shg:1,ppg:0,pim:2},
+  {num:12,name:'J. Gleitz',   season:'2024-25 Winter League',gp:12,g:1, a:4, pts:5, shg:0,ppg:0,pim:0},
+  {num:16,name:'S. Curtin',   season:'2024-25 Winter League',gp:20,g:9, a:8, pts:17,shg:0,ppg:2,pim:20},
+  {num:17,name:'C. Brezonik', season:'2024-25 Winter League',gp:22,g:3, a:7, pts:10,shg:0,ppg:0,pim:6},
+  {num:18,name:'N. Baulch',   season:'2024-25 Winter League',gp:6, g:2, a:2, pts:4, shg:0,ppg:0,pim:0},
+  {num:19,name:'J. Kleist',   season:'2024-25 Winter League',gp:21,g:2, a:8, pts:10,shg:0,ppg:0,pim:2},
+  {num:25,name:'M. Belanger', season:'2024-25 Winter League',gp:20,g:1, a:13,pts:14,shg:0,ppg:0,pim:8,cap:true},
+  {num:27,name:'D. Biren',    season:'2024-25 Winter League',gp:25,g:5, a:8, pts:13,shg:0,ppg:0,pim:8},
+  {num:36,name:'M. Orenstein',season:'2024-25 Winter League',gp:17,g:1, a:9, pts:10,shg:0,ppg:0,pim:0},
+  {num:49,name:'J. Berger',   season:'2024-25 Winter League',gp:18,g:6, a:3, pts:9, shg:0,ppg:0,pim:8},
+  {num:72,name:'J. Sulman',   season:'2024-25 Winter League',gp:20,g:1, a:4, pts:5, shg:0,ppg:0,pim:0},
+  {num:86,name:'T. Barthelme',season:'2024-25 Winter League',gp:20,g:2, a:8, pts:10,shg:0,ppg:0,pim:0},
+  {num:88,name:'M. Berger',   season:'2024-25 Winter League',gp:23,g:13,a:13,pts:26,shg:0,ppg:1,pim:4},
+  {num:90,name:'G. Knoploh',  season:'2024-25 Winter League',gp:17,g:3, a:6, pts:9, shg:0,ppg:0,pim:0},
+  // ── 2025-26 ──
+  {num:1, name:'D. Olson',    season:'2025-26 Winter League',gp:9, g:14,a:1, pts:15,shg:0,ppg:2,pim:0},
+  {num:2, name:'L. Beltnick', season:'2025-26 Winter League',gp:11,g:1, a:2, pts:3, shg:0,ppg:0,pim:16},
+  {num:3, name:'D. Kettwick', season:'2025-26 Winter League',gp:17,g:22,a:7, pts:29,shg:0,ppg:1,pim:6},
+  {num:4, name:'B. Kleist',   season:'2025-26 Winter League',gp:18,g:10,a:18,pts:28,shg:0,ppg:2,pim:4},
+  {num:7, name:'J. Conway',   season:'2025-26 Winter League',gp:7, g:4, a:3, pts:7, shg:0,ppg:1,pim:22},
+  {num:10,name:'M. Petron',   season:'2025-26 Winter League',gp:16,g:1, a:9, pts:10,shg:0,ppg:0,pim:6,cap:true},
+  {num:12,name:'J. Gleitz',   season:'2025-26 Winter League',gp:8, g:4, a:4, pts:8, shg:0,ppg:0,pim:2},
+  {num:13,name:'B. Campbell', season:'2025-26 Winter League',gp:8, g:2, a:9, pts:11,shg:0,ppg:0,pim:0},
+  {num:17,name:'C. Brezonik', season:'2025-26 Winter League',gp:18,g:1, a:12,pts:13,shg:0,ppg:0,pim:4},
+  {num:19,name:'J. Kleist',   season:'2025-26 Winter League',gp:12,g:0, a:7, pts:7, shg:0,ppg:0,pim:0},
+  {num:21,name:'D. Neary',    season:'2025-26 Winter League',gp:11,g:6, a:10,pts:16,shg:0,ppg:1,pim:2},
+  {num:27,name:'D. Biren',    season:'2025-26 Winter League',gp:20,g:3, a:6, pts:9, shg:0,ppg:0,pim:2},
+  {num:36,name:'M. Orenstein',season:'2025-26 Winter League',gp:18,g:0, a:11,pts:11,shg:0,ppg:0,pim:0},
+  {num:49,name:'J. Berger',   season:'2025-26 Winter League',gp:11,g:2, a:2, pts:4, shg:0,ppg:0,pim:0},
+  {num:72,name:'J. Sulman',   season:'2025-26 Winter League',gp:16,g:0, a:2, pts:2, shg:0,ppg:0,pim:2},
+  {num:86,name:'T. Barthelme',season:'2025-26 Winter League',gp:16,g:1, a:7, pts:8, shg:0,ppg:0,pim:2},
+  {num:88,name:'M. Berger',   season:'2025-26 Winter League',gp:20,g:15,a:3, pts:18,shg:1,ppg:1,pim:10},
+  {num:90,name:'G. Knoploh',  season:'2025-26 Winter League',gp:12,g:1, a:5, pts:6, shg:0,ppg:0,pim:0},
+  {num:92,name:'B. Iannazzo', season:'2025-26 Winter League',gp:6, g:3, a:1, pts:4, shg:0,ppg:0,pim:2},
+];
+
+const GOALIES=[
+  {name:'A. Kaminsky',season:'2022-23 Winter League',gp:7, ga:36,gaa:5.14,shots:141,svpct:74.47,w:0,  l:7,  t:0,otl:0},
+  {name:'Sub Goalie', season:'2022-23 Winter League',gp:3, ga:12,gaa:4.00,shots:59, svpct:79.66,w:null,l:null,t:null,otl:null},
+  {name:'A. Kaminsky',season:'2023-24 Winter League',gp:23,ga:88,gaa:3.83,shots:523,svpct:83.17,w:14, l:8,  t:1,otl:0},
+  {name:'D. Biren',   season:'2024-25 Winter League',gp:2, ga:2, gaa:1.00,shots:17, svpct:88.24,w:2,  l:0,  t:0,otl:0},
+  {name:'A. Kaminsky',season:'2024-25 Winter League',gp:21,ga:58,gaa:2.76,shots:403,svpct:85.61,w:14, l:5,  t:2,otl:0},
+  {name:'Sub Goalie', season:'2024-25 Winter League',gp:1, ga:3, gaa:3.00,shots:23, svpct:86.96,w:null,l:null,t:null,otl:null},
+  {name:'A. Kaminsky',season:'2025-26 Winter League',gp:19,ga:65,gaa:3.42,shots:488,svpct:86.68,w:9,  l:8,  t:1,otl:1},
+  {name:'Sub Goalie', season:'2025-26 Winter League',gp:1, ga:2, gaa:2.00,shots:38, svpct:94.74,w:null,l:null,t:null,otl:null},
+];
+
+/* Add your photo objects here: {src:'photos/myphoto.jpg', caption:'Caption text'} */
+const PHOTOS=[];
+
+const STORIES=[
+  {season:'2025-26 Winter League',title:'Promoted to D1: First Season at a New Level',date:'Winter 2026',
+   body:'After back-to-back 14-win D2 seasons, the No Stars earned their promotion. First year in D1 brought tougher competition — 10 wins, 9th place, and the hunger to climb further.'},
+  {season:'2024-25 Winter League',title:'Back-to-Back: Two 14-Win Seasons',date:'Spring 2025',
+   body:"Two consecutive 14-5-1 records in D2. Two 2nd-place finishes. The No Stars had become one of the most consistent teams in the division. What's the story behind the run? Add it here."},
+  {season:'2023-24 Winter League',title:'The Hussars Owned the Division — But Not Forever',date:'April 2024',
+   body:'18-2 Hussars sat at the top all season. The No Stars went 14-5-1 and finished 2nd. Add your recollection of how this season played out.'},
+  {season:'2022-23 Winter League',title:'Year One: 0-9 and the Foundation Was Laid',date:'Spring 2023',
+   body:'Every dynasty has a Year One. The No Stars went 0-9 in Beginner, got outscored 45-25, and showed up every week anyway. Those 10 games built what came next. Add your memories here.'},
+];
+
+/* ════════════════ ENGINE ════════════════ */
+
+function wpct(s){return(s.w+s.t*.5+s.otl*.5)/(s.w+s.l+s.t+s.otl||1)}
+
+/* SUMMARY */
+function buildSummary(){
+  const tW=SEASONS.reduce((a,s)=>a+s.w,0),tL=SEASONS.reduce((a,s)=>a+s.l,0),
+        tT=SEASONS.reduce((a,s)=>a+s.t,0),tOTL=SEASONS.reduce((a,s)=>a+s.otl,0),
+        tGP=SEASONS.reduce((a,s)=>a+s.w+s.l+s.t+s.otl,0),
+        tGF=SEASONS.reduce((a,s)=>a+s.gf,0),tGA=SEASONS.reduce((a,s)=>a+s.ga,0),
+        pct=tGP?((tW+tT*.5+tOTL*.5)/tGP*100).toFixed(1)+'%':'—';
+  document.getElementById('sum-cards').innerHTML=[
+    {v:SEASONS.length,cls:'',lbl:'Seasons'},{v:tGP,cls:'',lbl:'Games Played'},
+    {v:tW,cls:'w',lbl:'Wins'},{v:tL,cls:'l',lbl:'Losses'},
+    {v:tT,cls:'g',lbl:'Ties'},{v:tOTL,cls:'g',lbl:'OT Losses'},
+    {v:tGF,cls:'',lbl:'Goals For'},{v:tGA,cls:'',lbl:'Goals Against'},
+    {v:(tGF-tGA>0?'+':'')+(tGF-tGA),cls:tGF>=tGA?'w':'l',lbl:'Goal Diff'},
+    {v:pct,cls:'g',lbl:'All-time Win%'},
+  ].map(c=>`<div class="sc"><div class="v ${c.cls}">${c.v}</div><div class="lbl">${c.lbl}</div></div>`).join('');
+  document.getElementById('hero-rec').textContent=`All-time ${tW}-${tL}-${tT} (${tOTL} OTL)`;
+  document.getElementById('ssub').textContent=`${SEASONS.length} seasons · ${tGP} total games`;
+}
+
+/* SEASON TABLE */
+let sS={col:'season',asc:false};
+function buildSeasonTbl(){
+  const data=[...SEASONS].map(s=>({...s,gp:s.w+s.l+s.t+s.otl,diff:s.gf-s.ga,pct:wpct(s)}))
+    .sort((a,b)=>{let av=a[sS.col],bv=b[sS.col];if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase()}return sS.asc?(av>bv?1:-1):(av<bv?1:-1)});
+  const fb=f=>{if(!f)return'—';const m={'2nd Place':'#95a5a6','1st Place':'#c8a028','9th Place':'#4d7a58'};const c=m[f]||'#666';return`<span class="rtag" style="background:${c}22;color:${c};border:1px solid ${c}44">${f}</span>`};
+  document.getElementById('sbody').innerHTML=data.map(s=>{
+    const rc=s.w>s.l?'row-w':s.l>s.w?'row-l':'row-t',p=(s.pct*100).toFixed(1);
+    return`<tr class="${rc}">
+      <td><span class="stag">${s.season.replace(' Winter League','')}</span></td>
+      <td><span class="ttag">${s.tier}</span></td>
+      <td>${s.gp}</td><td class="wc">${s.w}</td><td class="lc">${s.l}</td>
+      <td class="tc">${s.t}</td><td style="color:var(--otl)">${s.otl}</td>
+      <td style="font-weight:700;color:var(--gold-lt)">${s.pts}</td>
+      <td>${s.gf}</td><td>${s.ga}</td>
+      <td style="color:${s.diff>=0?'var(--win)':'var(--loss)'};font-weight:700">${s.diff>=0?'+':''}${s.diff}</td>
+      <td>${s.sf}</td><td>${s.sa}</td><td>${s.pim}</td>
+      <td><div class="pbar-w"><div class="pbar"><div class="pbar-f" style="width:${Math.round(s.pct*100)}%"></div></div><span class="pnum">${p}%</span></div></td>
+      <td>${fb(s.finish)}</td>
+      <td style="color:var(--text2)">${s.captain}</td>
+    </tr>`}).join('');
+  document.querySelectorAll('#stbl th[data-col]').forEach(th=>{const a=th.querySelector('.a');if(th.dataset.col===sS.col){th.classList.add('sorted');a.textContent=sS.asc?'▲':'▼'}else{th.classList.remove('sorted');a.textContent=''}});
+}
+
+/* GAME LOG */
+function buildGameLog(){
+  const order=['2025-26 Winter League','2024-25 Winter League','2023-24 Winter League','2022-23 Winter League'];
+  document.getElementById('glc').innerHTML=order.map(s=>{
+    const gs=GAMES[s]||[],w=gs.filter(g=>g.result==='W').length,l=gs.filter(g=>g.result==='L').length,
+          t=gs.filter(g=>g.result==='T').length,otl=gs.filter(g=>g.result==='OTL').length;
+    const rows=gs.map(g=>`<tr class="${g.po?'po-row':''}">
+      <td>${g.date}</td>
+      <td><span class="hab ${g.ha}">${g.ha==='H'?'HOME':'AWAY'}</span></td>
+      <td style="color:var(--text)">${g.opp}</td>
+      <td class="sc-txt">${g.ns} – ${g.op}</td>
+      <td><span class="gr ${g.result}">${g.result}</span></td>
+      <td>${g.po?'<span class="po-tag">★ Playoff</span>':''}</td>
+    </tr>`).join('');
+    return`<div class="sblk"><div class="stog" onclick="tog(this)"><h3>${s.replace(' Winter League','')}</h3><span class="rpill">${w}-${l}-${t}${otl?'-'+otl:''} · ${gs.length} GP</span><span class="chev">▼</span></div><div class="glw"><table class="glt"><thead><tr><th style="cursor:default">Date</th><th style="cursor:default">H/A</th><th style="cursor:default">Opponent</th><th style="cursor:default">Score</th><th style="cursor:default">Result</th><th style="cursor:default"></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+function tog(btn){btn.classList.toggle('open');btn.nextElementSibling.classList.toggle('open')}
+
+/* PLAYOFF SECTION */
+function buildPlayoffSection(){
+  const order=['2025-26 Winter League','2024-25 Winter League','2023-24 Winter League','2022-23 Winter League'];
+  const allPO=order.flatMap(s=>(GAMES[s]||[]).filter(g=>g.po).map(g=>({...g,season:s})));
+  const totW=allPO.filter(g=>g.result==='W').length;
+  const totL=allPO.filter(g=>g.result==='L').length;
+  const totT=allPO.filter(g=>g.result==='T').length;
+  const totGF=allPO.reduce((a,g)=>a+g.ns,0);
+  const totGA=allPO.reduce((a,g)=>a+g.op,0);
+  document.getElementById('po-sub').textContent=`${allPO.length} playoff games across 3 seasons`;
+  document.getElementById('po-cards').innerHTML=[
+    {v:allPO.length,cls:'',lbl:'PO Games'},{v:totW,cls:'w',lbl:'Wins'},{v:totL,cls:'l',lbl:'Losses'},
+    {v:totT,cls:'',lbl:'Ties'},{v:totGF,cls:'',lbl:'Goals For'},{v:totGA,cls:'',lbl:'Goals Against'},
+    {v:(totGF-totGA>0?'+':'')+(totGF-totGA),cls:totGF>=totGA?'w':'l',lbl:'Goal Diff'},
+  ].map(c=>`<div class="po-stat"><div class="v ${c.cls}">${c.v}</div><div class="lbl">${c.lbl}</div></div>`).join('');
+
+  const seasons=order.filter(s=>(GAMES[s]||[]).some(g=>g.po));
+  document.getElementById('poc').innerHTML=seasons.map(s=>{
+    const pgs=(GAMES[s]||[]).filter(g=>g.po);
+    const w=pgs.filter(g=>g.result==='W').length,l=pgs.filter(g=>g.result==='L').length,t=pgs.filter(g=>g.result==='T').length;
+    const rows=pgs.map(g=>`<tr class="po-row">
+      <td>${g.date}</td>
+      <td><span class="hab ${g.ha}">${g.ha==='H'?'HOME':'AWAY'}</span></td>
+      <td style="color:var(--text)">${g.opp}</td>
+      <td class="sc-txt">${g.ns} – ${g.op}</td>
+      <td><span class="gr ${g.result}">${g.result}</span></td>
+    </tr>`).join('');
+    return`<div class="sblk" style="border-color:rgba(200,160,40,.3)"><div class="stog" onclick="tog(this)" style="border-left:3px solid var(--gold)"><h3>${s.replace(' Winter League','')}</h3><span class="rpill">${w}-${l}-${t} · ${pgs.length} PO GP</span><span class="chev">▼</span></div><div class="glw"><table class="glt"><thead><tr><th style="cursor:default">Date</th><th style="cursor:default">H/A</th><th style="cursor:default">Opponent</th><th style="cursor:default">Score</th><th style="cursor:default">Result</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+
+/* SKATER TABLE */
+let skS={col:'pts',asc:false},skF={name:'',season:''};
+function buildSkaterTbl(){
+  let d=SKATERS.map(p=>({...p,gpg:p.gp>0?p.g/p.gp:0}));
+  if(skF.name) d=d.filter(p=>p.name.toLowerCase().includes(skF.name.toLowerCase()));
+  if(skF.season) d=d.filter(p=>p.season===skF.season);
+  d.sort((a,b)=>{let av=a[skS.col],bv=b[skS.col];if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase()}return skS.asc?(av>bv?1:-1):(av<bv?1:-1)});
+  document.getElementById('sk-cnt-lbl').textContent=`${d.length} record${d.length!==1?'s':''}`;
+  document.getElementById('skbody').innerHTML=d.map(p=>`<tr>
+    <td style="color:var(--text3);font-size:.78rem">#${p.num}</td>
+    <td class="nc">${p.name}${p.cap?' <span style="font-size:.68rem;color:var(--gold);font-weight:700">(C)</span>':''}</td>
+    <td><span class="stag">${p.season.replace(' Winter League','')}</span></td>
+    <td>${p.gp}</td><td>${p.g}</td><td>${p.a}</td>
+    <td class="pts">${p.pts}</td>
+    <td>${p.shg}</td><td>${p.ppg}</td><td>${p.pim}</td>
+    <td style="color:var(--text2)">${p.gpg.toFixed(2)}</td>
+  </tr>`).join('');
+  document.querySelectorAll('#sktbl th[data-col]').forEach(th=>{const a=th.querySelector('.a');if(th.dataset.col===skS.col){th.classList.add('sorted');a.textContent=skS.asc?'▲':'▼'}else{th.classList.remove('sorted');a.textContent=''}});
+}
+
+/* CAREER TOTALS */
+let cS={col:'pts',asc:false};
+function buildCareerTbl(){
+  const map={};
+  SKATERS.forEach(p=>{
+    if(!map[p.name]) map[p.name]={name:p.name,seasons:0,gp:0,g:0,a:0,pts:0,shg:0,ppg:0,pim:0};
+    const c=map[p.name];c.seasons++;c.gp+=p.gp;c.g+=p.g;c.a+=p.a;c.pts+=p.pts;c.shg+=p.shg;c.ppg+=p.ppg;c.pim+=p.pim;
+  });
+  let d=Object.values(map).map(c=>({...c,gpg:c.gp>0?c.g/c.gp:0}));
+  d.sort((a,b)=>{let av=a[cS.col],bv=b[cS.col];if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase()}return cS.asc?(av>bv?1:-1):(av<bv?1:-1)});
+  document.getElementById('cbody').innerHTML=d.map(c=>`<tr>
+    <td class="nc">${c.name}</td>
+    <td style="color:var(--text3)">${c.seasons}</td>
+    <td>${c.gp}</td><td>${c.g}</td><td>${c.a}</td>
+    <td class="pts">${c.pts}</td>
+    <td>${c.shg}</td><td>${c.ppg}</td><td>${c.pim}</td>
+    <td style="color:var(--text2)">${c.gpg.toFixed(2)}</td>
+  </tr>`).join('');
+  document.querySelectorAll('#ctbl th[data-col]').forEach(th=>{const a=th.querySelector('.a');if(th.dataset.col===cS.col){th.classList.add('sorted');a.textContent=cS.asc?'▲':'▼'}else{th.classList.remove('sorted');a.textContent=''}});
+}
+
+/* GOALIES */
+function buildGoalieTbl(){
+  const sc=v=>v>=90?'great':v>=82?'ok':'rough';
+  document.getElementById('gbody').innerHTML=GOALIES.map(g=>`<tr>
+    <td class="nc">${g.name}</td>
+    <td><span class="stag">${g.season.replace(' Winter League','')}</span></td>
+    <td>${g.gp}</td>
+    <td class="wc">${g.w!=null?g.w:'—'}</td>
+    <td class="lc">${g.l!=null?g.l:'—'}</td>
+    <td class="tc">${g.t!=null?g.t:'—'}</td>
+    <td style="color:var(--otl)">${g.otl!=null?g.otl:'—'}</td>
+    <td>${g.ga}</td><td>${g.gaa.toFixed(2)}</td><td>${g.shots}</td>
+    <td class="svg ${sc(g.svpct)}">${g.svpct.toFixed(2)}%</td>
+  </tr>`).join('');
+}
+
+/* GOALIE CAREER */
+let gcS={col:'gp',asc:false};
+function buildGoalieCareerTbl(){
+  const map={};
+  GOALIES.forEach(g=>{
+    if(!map[g.name]) map[g.name]={name:g.name,seasons:0,gp:0,w:0,l:0,t:0,otl:0,ga:0,shots:0};
+    const c=map[g.name];
+    c.seasons++; c.gp+=g.gp; c.ga+=g.ga; c.shots+=g.shots;
+    if(g.w!=null) c.w+=g.w;
+    if(g.l!=null) c.l+=g.l;
+    if(g.t!=null) c.t+=g.t;
+    if(g.otl!=null) c.otl+=g.otl;
+  });
+  let d=Object.values(map).map(c=>({
+    ...c,
+    gaa: c.gp>0 ? c.ga/c.gp : 0,
+    svpct: c.shots>0 ? (c.shots-c.ga)/c.shots*100 : 0,
+  }));
+  d.sort((a,b)=>{let av=a[gcS.col],bv=b[gcS.col];if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase()}return gcS.asc?(av>bv?1:-1):(av<bv?1:-1)});
+  const sc=v=>v>=90?'great':v>=82?'ok':'rough';
+  document.getElementById('gcbody').innerHTML=d.map(c=>`<tr>
+    <td class="nc">${c.name}</td>
+    <td style="color:var(--text3)">${c.seasons}</td>
+    <td>${c.gp}</td>
+    <td class="wc">${c.w}</td>
+    <td class="lc">${c.l}</td>
+    <td class="tc">${c.t}</td>
+    <td style="color:var(--otl)">${c.otl}</td>
+    <td>${c.ga}</td>
+    <td>${c.gaa.toFixed(2)}</td>
+    <td>${c.shots}</td>
+    <td class="svg ${sc(c.svpct)}">${c.svpct.toFixed(2)}%</td>
+  </tr>`).join('');
+  document.querySelectorAll('#gctbl th[data-col]').forEach(th=>{const a=th.querySelector('.a');if(th.dataset.col===gcS.col){th.classList.add('sorted');a.textContent=gcS.asc?'▲':'▼'}else{th.classList.remove('sorted');a.textContent=''}});
+}
+
+/* PHOTOS */
+function buildPhotos(){
+  const g=document.getElementById('pgrid');
+  if(!PHOTOS.length){g.innerHTML='';return}
+  g.innerHTML=PHOTOS.map(p=>`<div class="photo-card"><img src="${p.src}" alt="${p.caption}" onerror="this.parentElement.innerHTML='<div class=\\'ico\\'>📷</div><div class=\\'plbl\\'>${p.caption}</div>'"></div>`).join('');
+}
+
+/* STORIES */
+function buildStories(){
+  document.getElementById('sgrid').innerHTML=STORIES.map(s=>`
+    <div class="sc2"><div class="ss">${s.season.replace(' Winter League','')}</div>
+    <h3>${s.title}</h3><p>${s.body}</p>
+    <div class="sf2"><span>${s.date}</span></div></div>`).join('')+
+    `<div class="sc2" style="border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.5rem;min-height:180px">
+      <div style="font-size:1.5rem;opacity:.25">+</div>
+      <p style="color:var(--text3);font-size:.82rem">Add your story — edit the <code>STORIES</code> array in the script.</p>
+    </div>`;
+}
+
+/* SORT HANDLERS */
+document.querySelectorAll('#stbl th[data-col]').forEach(th=>th.addEventListener('click',()=>{sS.col===th.dataset.col?sS.asc=!sS.asc:(sS.col=th.dataset.col,sS.asc=false);buildSeasonTbl()}));
+document.querySelectorAll('#sktbl th[data-col]').forEach(th=>th.addEventListener('click',()=>{skS.col===th.dataset.col?skS.asc=!skS.asc:(skS.col=th.dataset.col,skS.asc=false);buildSkaterTbl()}));
+document.querySelectorAll('#ctbl th[data-col]').forEach(th=>th.addEventListener('click',()=>{cS.col===th.dataset.col?cS.asc=!cS.asc:(cS.col=th.dataset.col,cS.asc=false);buildCareerTbl()}));
+document.querySelectorAll('#gctbl th[data-col]').forEach(th=>th.addEventListener('click',()=>{gcS.col===th.dataset.col?gcS.asc=!gcS.asc:(gcS.col=th.dataset.col,gcS.asc=false);buildGoalieCareerTbl()}));
+document.getElementById('sk-srch').addEventListener('input',e=>{skF.name=e.target.value;buildSkaterTbl()});
+document.getElementById('sk-ssn').addEventListener('change',e=>{skF.season=e.target.value;buildSkaterTbl()});
+
+/* INIT */
+buildSummary();buildSeasonTbl();buildGameLog();buildPlayoffSection();buildSkaterTbl();buildCareerTbl();buildGoalieTbl();buildGoalieCareerTbl();buildPhotos();buildStories();
+</script>
+</body>
+</html>
